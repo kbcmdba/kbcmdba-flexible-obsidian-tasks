@@ -5,9 +5,8 @@
  * imports (structural types only) so they can be unit-tested with plain Node.
  */
 
-/** The parts of a MarkdownView these lookups need. */
+/** The part of a MarkdownView these lookups need. */
 export interface ReadingViewHost {
-	contentEl: ParentNode;
 	previewMode: { containerEl: ParentNode };
 }
 
@@ -21,7 +20,12 @@ export const CELL_SELECTOR = "td, th";
  */
 export const BLOCK_TASK_SELECTOR = "li.task-list-item:not(.tot-cell-task)";
 
-/** The element that Reading-view queries are scoped to. */
+/**
+ * The element that Reading-view queries are scoped to. Not view.contentEl:
+ * that also holds the (hidden) Live Preview editor, whose table widgets
+ * render their own <table>s, so counting there shifts every DOM index the
+ * write-back maps to source (issue #2).
+ */
 export function readingRoot(view: ReadingViewHost): ParentNode {
 	return view.previewMode.containerEl;
 }
