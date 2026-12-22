@@ -23,7 +23,7 @@ export const BLOCK_TASK_SELECTOR = "li.task-list-item:not(.tot-cell-task)";
 
 /** The element that Reading-view queries are scoped to. */
 export function readingRoot(view: ReadingViewHost): ParentNode {
-	return view.contentEl;
+	return view.previewMode.containerEl;
 }
 
 /** Position of `table` among the view's tables, or -1 if it isn't one of them. */
