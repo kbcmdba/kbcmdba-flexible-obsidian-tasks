@@ -12,6 +12,13 @@ import {
 	MarkdownView,
 	type SettingDefinitionItem,
 } from "obsidian";
+import {
+	BLOCK_TASK_SELECTOR,
+	CELL_SELECTOR,
+	blockTaskIndexInView,
+	readingRoot,
+	tableIndexInView,
+} from "./readingView";
 
 /** A table cell whose text is a task: list marker, [status] box, optional label. */
 const TASK_CELL_RE = /^\s*[-*+]\s+\[(.)\]\s*(.*)$/;
@@ -126,8 +133,8 @@ export default class FlexibleTasksPlugin extends Plugin {
 
 			// Task cells inside tables. Headers and already-decorated cells no
 			// longer contain "- [ ] ..." text, so they simply won't match.
-			view.contentEl
-				.querySelectorAll<HTMLTableCellElement>("td, th")
+			readingRoot(view)
+				.querySelectorAll<HTMLTableCellElement>(CELL_SELECTOR)
 				.forEach((cell) => {
 					const match = (cell.textContent ?? "").match(TASK_CELL_RE);
 					if (!match) return;
@@ -138,12 +145,8 @@ export default class FlexibleTasksPlugin extends Plugin {
 
 			// Block-list tasks outside tables (opt-in).
 			if (this.settings.styleBlockTasks) {
-				// Exclude our synthesized table-cell li's - they carry task-list-item
-				// so themes style them, but they are not source block tasks.
-				view.contentEl
-					.querySelectorAll<HTMLLIElement>(
-						"li.task-list-item:not(.tot-cell-task)"
-					)
+				readingRoot(view)
+					.querySelectorAll<HTMLLIElement>(BLOCK_TASK_SELECTOR)
 					.forEach((li) => this.decorateListItem(li, view));
 			}
 		}
@@ -358,8 +361,7 @@ export default class FlexibleTasksPlugin extends Plugin {
 		const rowIndex = row.rowIndex;
 		const colIndex = cell.cellIndex;
 
-		const domTables = Array.from(view.contentEl.querySelectorAll("table"));
-		const tableIndex = domTables.indexOf(table);
+		const tableIndex = tableIndexInView(view, table);
 		if (tableIndex < 0) return;
 
 		// vault.process is an atomic read-modify-write (no read/modify race).
@@ -405,13 +407,9 @@ export default class FlexibleTasksPlugin extends Plugin {
 		const file = view.file;
 		if (!(file instanceof TFile)) return;
 
-		// Must match scanReadingViews' selector exactly - our synthesized cell li's
-		// carry task-list-item but are not source block tasks, so excluding them keeps
-		// the k-th DOM task aligned with the k-th block-task line in the source.
-		const domTasks = Array.from(
-			view.contentEl.querySelectorAll("li.task-list-item:not(.tot-cell-task)")
-		);
-		const index = domTasks.indexOf(li);
+		// Shares scanReadingViews' selector, so the k-th DOM task stays aligned
+		// with the k-th block-task line in the source.
+		const index = blockTaskIndexInView(view, li);
 		if (index < 0) return;
 
 		// vault.process is an atomic read-modify-write (no read/modify race).
