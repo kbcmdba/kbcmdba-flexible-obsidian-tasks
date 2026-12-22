@@ -42,7 +42,15 @@ Two things are worth knowing before you dig in:
 
 ## Testing
 
-There is a manual UAT plan in [UAT.md](UAT.md) covering both pipelines, table cells, custom statuses, and write-back integrity. Before opening a PR that touches rendering or write-back, run the cases relevant to your change and note the results in the PR description.
+Pure logic that doesn't need Obsidian (for example the Reading-view DOM lookups in `readingView.ts`) has unit tests next to it as `*.test.ts`, run with Node's built-in test runner:
+
+```bash
+npm test        # needs Node 22.6+ (TypeScript type stripping)
+```
+
+New tests should fail before the fix and pass after it.
+
+There is also a manual UAT plan in [UAT.md](UAT.md) covering both pipelines, table cells, custom statuses, and write-back integrity. Before opening a PR that touches rendering or write-back, run the cases relevant to your change and note the results in the PR description.
 
 The hard rule from the exit criteria: **any write-back that corrupts a table row, drops a label, or writes to the wrong line is a release blocker.** Verify the raw `.md` on disk after your change, not just the rendered view.
 
