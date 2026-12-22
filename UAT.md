@@ -89,6 +89,7 @@ Mark each Result P (pass) / F (fail) / N/A. A failing case should name the one t
 | B4 | Right-click a cell box → "Cancelled" | Box shows `-`, label struck; disk cell `- [-] ...` | |
 | B5 | Non-task cells (Status/Notes columns) | Rendered normally, no box, text intact | |
 | B6 | Header row | No box injected into the header | |
+| B7 | Open the note in **Live Preview**, then switch the same pane to **Reading** view; left-click a cell box, then click it again | Toggles `[ ]`→`[x]`→`[ ]`; no "couldn't map the table to the source" notice; correct cell rewritten on disk (issue #2) | |
 
 ### C. Live Preview — block tasks
 
